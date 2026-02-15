@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 public class EmployeeDto {
+
     private Long id;
     private String firstName;
     private String lastName;
@@ -26,7 +27,7 @@ public class EmployeeDto {
         this.isActive = isActive;
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 

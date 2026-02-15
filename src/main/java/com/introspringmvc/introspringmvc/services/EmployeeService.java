@@ -3,7 +3,9 @@ package com.introspringmvc.introspringmvc.services;
 import com.introspringmvc.introspringmvc.EmployeeDto.EmployeeDto;
 import com.introspringmvc.introspringmvc.entity.EmployeeEntity;
 import com.introspringmvc.introspringmvc.repository.EmployeeRepository;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
 
 import java.util.List;
 @Service
@@ -11,19 +13,41 @@ public class EmployeeService {
 
 
     private final EmployeeRepository employeeRepository;
+    private final ModelMapper mapper;
 
-    public EmployeeService(EmployeeRepository employeeRepository) {
+    public EmployeeService(EmployeeRepository employeeRepository, ModelMapper mapper) {
         this.employeeRepository = employeeRepository;
+        this.mapper = mapper;
     }
 
-    public EmployeeEntity findById(long id) {
-   return employeeRepository.findById(id).orElseThrow(()->new IllegalArgumentException("Resuorce not found"));
+    public EmployeeDto findById(long id) {
+   EmployeeEntity employeeEntity= employeeRepository.findById(id).orElseThrow(()->new IllegalArgumentException("Resuorce not found"));
+
+        return mapper.map(employeeEntity, EmployeeDto.class);
     }
-    public List<EmployeeEntity> findAll()
+    public List<EmployeeDto> findAll()
     {
-        return employeeRepository.findAll();
+     List<EmployeeEntity> employeeEntity= employeeRepository.findAll();
+
+      return   employeeEntity.stream().map(employee -> mapper.map(employee, EmployeeDto.class)).toList();
     }
-    public EmployeeEntity save(EmployeeEntity InputEmployeeEntity) {
-  return employeeRepository.save(InputEmployeeEntity);
+    public EmployeeDto save(EmployeeDto employeeDto) {
+             EmployeeEntity toSaveEntity=mapper.map(employeeDto,EmployeeEntity.class);
+             toSaveEntity = employeeRepository.save(toSaveEntity);
+             return mapper.map(toSaveEntity, EmployeeDto.class);
+    }
+    public EmployeeDto updateEmployeeById(Long employeeId ,EmployeeDto employeeDto) {
+        EmployeeEntity employeeEntity=mapper.map(employeeDto,EmployeeEntity.class);
+        employeeEntity.setId(employeeId);
+        EmployeeEntity savedEmployeeEntity =employeeRepository.save(employeeEntity);
+        return  mapper.map(savedEmployeeEntity,EmployeeDto.class);
+    }
+    public boolean deleteEmployeeById(Long employeeId) {
+        boolean chcekExists = employeeRepository.existsById(employeeId);
+        if(chcekExists) {
+            employeeRepository.deleteById(employeeId);
+            return true;
+        }
+        return false;
     }
 }

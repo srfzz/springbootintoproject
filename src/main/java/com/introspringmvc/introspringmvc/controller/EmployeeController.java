@@ -20,7 +20,7 @@ private final EmployeeService employeeService;
     }
 
     @GetMapping(path="/{employeeId}")
-    public EmployeeEntity getEmployee(@PathVariable long employeeId) {
+    public EmployeeDto getEmployee(@PathVariable long employeeId) {
         return employeeService.findById(employeeId);
 
 //        LocalDate dob=LocalDate.of(1998,12,23);
@@ -28,14 +28,23 @@ private final EmployeeService employeeService;
 //        return employeeDto;
     }
     @GetMapping()
-    public List<EmployeeEntity> getEmployees(@RequestParam(required = false ,name = "name") String firstName, @RequestParam(required = false) String lastName) {
+    public List<EmployeeDto> getEmployees(@RequestParam(required = false ,name = "name") String firstName, @RequestParam(required = false) String lastName) {
  return employeeService.findAll();
     }
 
     @PostMapping()
-    public EmployeeEntity postEmployee(@RequestBody EmployeeEntity employeeEntity) {
-         return  employeeService.save(employeeEntity);
+    public EmployeeDto postEmployee(@RequestBody EmployeeDto employeeDto) {
+         return  employeeService.save(employeeDto);
 
+
+    }
+    @PutMapping(path="/{employeeId}")
+    public EmployeeDto updateEmployeeById(@PathVariable Long employeeId,@RequestBody EmployeeDto employeeDto) {
+        return  employeeService.updateEmployeeById(employeeId,employeeDto);
+    }
+    @DeleteMapping("/{employeeId}")
+    public boolean deleteEmployeeById(@PathVariable Long employeeId) {
+        return employeeService.deleteEmployeeById(employeeId);
 
     }
 }
