@@ -6,8 +6,13 @@ import com.introspringmvc.introspringmvc.repository.EmployeeRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
+import org.springframework.util.ReflectionUtils;
 
+import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 @Service
 public class EmployeeService {
 
@@ -20,10 +25,11 @@ public class EmployeeService {
         this.mapper = mapper;
     }
 
-    public EmployeeDto findById(long id) {
-   EmployeeEntity employeeEntity= employeeRepository.findById(id).orElseThrow(()->new IllegalArgumentException("Resuorce not found"));
+    public Optional<EmployeeDto> findById(Long id) {
+//  Optional<EmployeeEntity> employeeEntity= employeeRepository.findById(id);
 
-        return mapper.map(employeeEntity, EmployeeDto.class);
+//        return mapper.map(employeeEntity, EmployeeDto.class);
+        return employeeRepository.findById(id).map(employee -> mapper.map(employee, EmployeeDto.class));
     }
     public List<EmployeeDto> findAll()
     {
@@ -49,5 +55,23 @@ public class EmployeeService {
             return true;
         }
         return false;
+    }
+    public EmployeeDto updateEmployeePartialById(Long employeeId, Map<String,Object> updates) {
+        boolean doesIdExist=employeeRepository.findById(employeeId).isPresent();
+        if(doesIdExist) {
+            EmployeeEntity employeeEntity=employeeRepository.findById(employeeId).get();
+            updates.forEach((key,value)->
+                    {
+                      Field field =ReflectionUtils.findField(EmployeeEntity.class,key);
+                      if(field != null)
+                      {
+                          field.setAccessible(true);
+                          ReflectionUtils.setField(field,employeeEntity,value);
+                      }
+                    }
+                    );
+            return mapper.map(employeeEntity,EmployeeDto.class);
+        }
+        return null;
     }
 }
