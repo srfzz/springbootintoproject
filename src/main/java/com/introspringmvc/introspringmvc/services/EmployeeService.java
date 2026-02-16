@@ -2,6 +2,7 @@ package com.introspringmvc.introspringmvc.services;
 
 import com.introspringmvc.introspringmvc.EmployeeDto.EmployeeDto;
 import com.introspringmvc.introspringmvc.entity.EmployeeEntity;
+import com.introspringmvc.introspringmvc.exceptions.ResourceNotFoundException;
 import com.introspringmvc.introspringmvc.repository.EmployeeRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -50,15 +51,19 @@ public class EmployeeService {
     }
     public boolean deleteEmployeeById(Long employeeId) {
         boolean chcekExists = employeeRepository.existsById(employeeId);
-        if(chcekExists) {
+if(!chcekExists)
+{
+    throw new ResourceNotFoundException("Employee not Found with ID: " + employeeId);
+}
             employeeRepository.deleteById(employeeId);
             return true;
-        }
-        return false;
+
     }
     public EmployeeDto updateEmployeePartialById(Long employeeId, Map<String,Object> updates) {
         boolean doesIdExist=employeeRepository.findById(employeeId).isPresent();
-        if(doesIdExist) {
+        if(!doesIdExist) {
+throw new ResourceNotFoundException("Employee not Found with ID: " + employeeId);
+        }
             EmployeeEntity employeeEntity=employeeRepository.findById(employeeId).get();
             updates.forEach((key,value)->
                     {
@@ -71,7 +76,7 @@ public class EmployeeService {
                     }
                     );
             return mapper.map(employeeEntity,EmployeeDto.class);
-        }
-        return null;
+
+
     }
 }
