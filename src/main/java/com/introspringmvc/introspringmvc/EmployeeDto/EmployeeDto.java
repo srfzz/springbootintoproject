@@ -1,6 +1,9 @@
 package com.introspringmvc.introspringmvc.EmployeeDto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 import java.time.LocalDate;
 import java.util.Objects;
@@ -8,7 +11,11 @@ import java.util.Objects;
 public class EmployeeDto {
 
     private Long id;
+    @NotBlank(message = "First Name is Required")
+    @Pattern(regexp = "^[a-zA-Z\\s]+$",message = "Name Must Contain Only letters and Spaces")
     private String firstName;
+    @NotBlank(message = "First Name is Required")
+    @Pattern(regexp = "^[a-zA-Z\\s]+$",message = "LastName Must Contain Only letters and Spaces")
     private String lastName;
     private double salary;
     @JsonFormat(pattern = "dd/MM/yyyy")

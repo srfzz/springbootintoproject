@@ -5,7 +5,8 @@ import com.introspringmvc.introspringmvc.config.ApiResponse;
 import com.introspringmvc.introspringmvc.entity.EmployeeEntity;
 import com.introspringmvc.introspringmvc.repository.EmployeeRepository;
 import com.introspringmvc.introspringmvc.services.EmployeeService;
-import org.springframework.data.redis.core.StringRedisTemplate;
+
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -62,7 +63,7 @@ private final EmployeeService employeeService;
     }
 
     @PostMapping()
-    public EmployeeDto postEmployee(@RequestBody EmployeeDto employeeDto) {
+    public EmployeeDto postEmployee(@RequestBody @Valid EmployeeDto employeeDto) {
          return  employeeService.save(employeeDto);
 
 
