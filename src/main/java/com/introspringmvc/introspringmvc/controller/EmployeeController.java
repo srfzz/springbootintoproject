@@ -23,17 +23,11 @@ private final EmployeeService employeeService;
     }
 
     @GetMapping(path="/{employeeId}")
-    public ResponseEntity<ApiResponse<EmployeeDto>> getEmployee(@PathVariable Long employeeId) {
-        EmployeeDto employeeDto = employeeService.findById(employeeId)
+    public EmployeeDto getEmployee(@PathVariable Long employeeId) {
+       return  employeeService.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found with ID: " + employeeId));
 
-        ApiResponse<EmployeeDto> response = new ApiResponse<>(
-                true,
-                "Employee retrieved successfully",
-                employeeDto,
-                LocalDateTime.now()
-        );
-        return ResponseEntity.ok(response);
+
     }
     @GetMapping()
     public ResponseEntity<ApiResponse<List<EmployeeDto>>> getEmployees(@RequestParam(required = false ,name = "name") String firstName, @RequestParam(required = false) String lastName) {
